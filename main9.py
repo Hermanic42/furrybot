@@ -78,43 +78,43 @@ async def furrysend(ctx, amount: int = 1):
 
 
 
-    @bot.command(name="boykisser")
-    async def furrysend(ctx, amount: int = 1):
-        # 1. Проверка на отрицательные числа или ноль
-        if amount <= 0:
-            await ctx.send("ахахахха продод как можно вводить 0 и меньше")
-            return
+@bot.command(name="boykisser")
+async def furrysend(ctx, amount: int = 1):
+    # 1. Проверка на отрицательные числа или ноль
+    if amount <= 0:
+        await ctx.send("ахахахха продод как можно вводить 0 и меньше")
+        return
 
-        # 2. Защита сервера: ограничиваем максимальное количество до 20
-        if amount > 50:
-            await ctx.send("Ах ты проказник хотел сломать сервер фурятинкой? 50 макс")
-            return
+    # 2. Защита сервера: ограничиваем максимальное количество до 20
+    if amount > 50:
+        await ctx.send("Ах ты проказник хотел сломать сервер фурятинкой? 50 макс")
+        return
 
-        # Проверяем, существует ли папка и есть ли в ней файлы
-        if not os.path.exists(PATH_TO_FOLDER):
-            await ctx.send("Ошибка: Папка с картинками не найдена на сервере!")
-            return
+    # Проверяем, существует ли папка и есть ли в ней файлы
+    if not os.path.exists(PATH_TO_FOLDER):
+        await ctx.send("Ошибка: Папка с картинками не найдена на сервере!")
+        return
 
-        # Получаем список всех файлов в папке (картинки)
-        all_images = [f for f in os.listdir(PATH_TO_FOLDER) if os.path.isfile(os.path.join(PATH_TO_FOLDER, f))]
+    # Получаем список всех файлов в папке (картинки)
+    all_images = [f for f in os.listdir(PATH_TO_FOLDER) if os.path.isfile(os.path.join(PATH_TO_FOLDER, f))]
 
-        if not all_images:
-            await ctx.send("В папке пока нет картинок :(")
-            return
+    if not all_images:
+        await ctx.send("В папке пока нет картинок :(")
+        return
 
-        # Корректируем k, если в папке картинок меньше, чем запросил пользователь
-        # random.choices может дублировать файлы. Если хотите БЕЗ повторов, замените random.choices на random.sample
-        actual_amount = min(amount, len(all_images))
-        random_images = random.choices(all_images, k=actual_amount)
+    # Корректируем k, если в папке картинок меньше, чем запросил пользователь
+    # random.choices может дублировать файлы. Если хотите БЕЗ повторов, замените random.choices на random.sample
+    actual_amount = min(amount, len(all_images))
+    random_images = random.choices(all_images, k=actual_amount)
 
-        # 3. Отправляем файлы в чат
-        for img_name in random_images:
-            img_path = os.path.join(PATH_TO_FOLDER, img_name)
+    # 3. Отправляем файлы в чат
+    for img_name in random_images:
+        img_path = os.path.join(PATH_TO_FOLDER, img_name)
 
-            # Открываем файл и оборачиваем его в объект discord.File
-            with open(img_path, 'rb') as f:
-                picture = discord.File(f)
-                await ctx.send(file=picture)
+        # Открываем файл и оборачиваем его в объект discord.File
+        with open(img_path, 'rb') as f:
+            picture = discord.File(f)
+            await ctx.send(file=picture)
 
 
     # --- НОВАЯ ФУНКЦИЯ ДЛЯ ТЕРМИНАЛА ---
