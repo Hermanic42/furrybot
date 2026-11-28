@@ -156,6 +156,14 @@ async def furrysend(ctx, amount: int = 1):
             picture = discord.File(f)
             await ctx.send(file=picture)
 
+@bot.command(name = "abuss")
+async def jokining(ctx):
+    try:
+        await ctx.message.delete()
+    except(discord.Forbidden, discord.NotFound):
+        pass
+    await send_daily_joke()
+    print(f"шутка запущена вручную {ctx.author.display_name}")
 
 
 
