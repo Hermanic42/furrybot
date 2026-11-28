@@ -52,6 +52,14 @@ DB_NAME = "bot_history.db"  # Название файла базы данных
 PATH_TO_FOLDER = "./boykisserphoto"
 MEMES_FOLDER = "memes"
 
+# -------КОГИ----------
+@bot.event
+async def setup_hook():
+    await bot.load_extension("roulette")  # Имя файла БЕЗ .py
+    print("Модуль Рулетка успешно загружен!")
+
+
+
 def split_text(text: str, limit: int = 1950) -> list[str]:
     chunks = []
     while len(text) > limit:
