@@ -52,6 +52,32 @@ def split_text(text: str, limit: int = 1950) -> list[str]:
         chunks.append(text)
     return chunks
 
+
+async def get_balance(user_id: int) -> int:
+    """Возвращает текущий баланс пользователя. Если пользователя нет в БД — создает его с балансом 0."""
+    async with aiosqlite.connect(DB_NAME, timeout=20.0) as db:
+        async with db.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)) as cursor:
+            row = await cursor.fetchone()
+            if row is not None:
+                return row[0]
+            else:
+                await db.execute("INSERT INTO users (user_id, balance) VALUES (?, 0)", (user_id,))
+                await db.commit()
+                return 0
+
+
+async def update_balance(user_id: int, amount: int) -> int:
+    """Изменяет баланс на указанную сумму (может быть отрицательной) и возвращает новый баланс."""
+    current_balance = await get_balance(user_id)
+    new_balance = current_balance + amount
+
+    async with aiosqlite.connect(DB_NAME, timeout=20.0) as db:
+        await db.execute("UPDATE users SET balance = ? WHERE user_id = ?", (new_balance, user_id))
+        await db.commit()
+
+    return new_balance
+
+
 boykisserlinks = [
     "https://wimg.rule34.xxx/thumbnails/6816/thumbnail_38e574a93d3165068a85e52e1ba00710.jpg?7780289",
     "https://wimg.rule34.xxx/thumbnails/4867/thumbnail_03cace13f9605fa4a2a080dcffd734da5100a2b5.jpg?9502817",
@@ -121,7 +147,11 @@ async def helping(ctx):
         pass
     await ctx.send("Вот мои команды:\n/ask [вопрос] - обратиться к ИИ\n/рулетка @пользователь - русская рулетка на мут\n/pasta - рандомная паста из реддита\n/boykisser [кол-во] - спамит фурри фото")
 
-
+@bot.command(name = "balance")
+async def check_bal(ctx, member: discord.Member = None):
+    target = member or ctx.author
+    bal = await get_balance(target.id)
+    await ctx.send(f"💰 Баланс пользователя **{target.display_name}**: `{bal}` монет.")
 
 @bot.command(name="boykisser")
 async def furrysending(ctx, amount: int = 1):
@@ -226,9 +256,10 @@ async def send_daily_joke():
 
 @bot.event
 async def on_ready():
-    # Инициализация Базы Данных при запуске
     async with aiosqlite.connect(DB_NAME, timeout=20.0) as db:
         await db.execute("PRAGMA journal_mode=WAL;")
+
+        # Таблица для истории сообщений (убрали отсюда лишний столбец balance)
         await db.execute(
             """
             CREATE TABLE IF NOT EXISTS user_messages (
@@ -236,10 +267,19 @@ async def on_ready():
                 user_id INTEGER,
                 username TEXT,
                 timestamp TEXT,
-                message_content TEXT,
-                balance INTEGER
+                message_content TEXT
             )
-        """
+            """
+        )
+
+        # Новая таблица специально для баланса пользователей
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                balance INTEGER DEFAULT 0
+            )
+            """
         )
         await db.commit()
 
@@ -263,25 +303,28 @@ async def setup_hook():
 
 @bot.event
 async def on_message(message):
-    # Игнорируем сообщения от самого бота
-    if message.author == bot.user:
+    # Игнорируем сообщения от самого бота и других ботов
+    if message.author.bot:
         return
 
     user_text = message.content.lower().strip()
     msg_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # ЗАПИСЬ СООБЩЕНИЯ В БАЗУ ДАННЫХ
+    # 1. ЗАПИСЬ СООБЩЕНИЯ В БАЗУ ДАННЫХ
     async with aiosqlite.connect(DB_NAME, timeout=20.0) as db:
         await db.execute(
             """
             INSERT INTO user_messages (user_id, username, timestamp, message_content)
             VALUES (?, ?, ?, ?)
-        """,
+            """,
             (message.author.id, message.author.name, msg_time, message.content),
         )
         await db.commit()
 
-    # Исправлено: Правильная проверка запрещенных слов
+    # 2. НАЧИСЛЕНИЕ 1 МОНЕТЫ ЗА СООБЩЕНИЕ
+    await update_balance(message.author.id, 1)
+
+    # Проверка запрещенных слов
     bad_words = ["иди нахуй", "еблан", "пидор", "хуесос", "ибанько"]
     if any(word in user_text for word in bad_words):
         await message.reply(
@@ -295,7 +338,6 @@ async def on_message(message):
         )
         return
 
-    # Запуск команд (без этого /ask не будет работать)
     await bot.process_commands(message)
 
 
