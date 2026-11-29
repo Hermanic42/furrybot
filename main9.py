@@ -38,7 +38,7 @@ current_time = datetime.datetime.now().strftime("%H:%M")
 # Настройка Discord-бота
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(command_prefix="/", intents=intents)
+bot = commands.Bot(command_prefix="/", intents=intents, help_command=None)
 
 # Инициализируем клиент НАПРЯМУЮ
 ai_client = genai.Client(api_key = AI_API_KEY).aio
