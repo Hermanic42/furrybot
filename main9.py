@@ -259,12 +259,12 @@ async def on_ready():
     # Запускаем планировщик задач сразу после готовности бота
     scheduler = AsyncIOScheduler()
 
-    trigger = CronTrigger(hour="2, 13, 17, 19, 20", minute=00)
+    trigger = CronTrigger(hour="2, 13, 17, 20", minute=00)
 
     # Добавляем функцию в планировщик
     scheduler.add_job(send_daily_joke, trigger)
     scheduler.start()
-    print("Планировщик задач успешно запущен (каждый день в 02, 13, 17, 19, 20).")
+    print("Планировщик задач успешно запущен (каждый день в 02, 13, 17, 20).")
 
     # Запускаем асинхронный фоновый процесс для терминала
     bot.loop.create_task(terminal_listener())
