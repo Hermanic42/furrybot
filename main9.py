@@ -124,6 +124,14 @@ async def pasta(ctx):
         for i in range(0, len(joke), 2000): # резня по 2000 символов
             await ctx.send(joke[i:i + 2000])
 
+@bot.command(name = "help")
+async def helping(ctx):
+    try:
+        await ctx.message.delete()
+    except(discord.Forbidden, discord.NotFound):
+        pass
+    await ctx.send("Вот мои команды:\n/ask [вопрос] - обратиться к ИИ\n/рулетка @пользователь - русская рулетка на мут\n/pasta - рандомная паста из реддита\n/boykisser [кол-во] - спамит фурри фото")
+
 
 
 @bot.command(name="boykisser")
