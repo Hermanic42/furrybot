@@ -13,6 +13,7 @@ import aioconsole
 from dotenv import load_dotenv
 import json
 
+
 load_dotenv(dotenv_path="keys.env")
 
 
@@ -37,7 +38,10 @@ DB_NAME = "bot_history.db"  # Название файла базы данных
 
 PATH_TO_FOLDER = "./boykisserphoto"
 MEMES_FOLDER = "memes"
+current_time = datetime.datetime.now().strftime("%H:%M")
 
+
+#---------------------------------------
 
 def split_text(text: str, limit: int = 1950) -> list[str]:
     chunks = []

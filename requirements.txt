@@ -1,6 +1,7 @@
-discord.py
+google-genai
 aiosqlite
 apscheduler
-google-genai
+discord.py
 aioconsole
 python-dotenv
+tzdata

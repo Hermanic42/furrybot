@@ -1,0 +1,6 @@
+keys.env
+bot_history.db
+main10.py
+*.db*
+.venv
+__pycache__/
